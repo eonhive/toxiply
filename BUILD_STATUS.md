@@ -1,5 +1,79 @@
 # Build status
 
+## PR #17 integration review — 2026-12-06
+
+Integrated main through PR #18 while retaining both status histories below. The
+reviewed implementation keeps all optional decoding/token-budget behavior explicit
+and provenance-bound; no runtime validation, default, frozen label or V1 schema is
+changed by this integration. The token-budget implementation is complete; its live
+remeasurement and independent qualification remain separate approval gates. No
+model/provider invocation, private report access or Flaggr change occurs here.
+
+Fresh review: focused model/benchmark tests PASS 100/100; isolated endpoint/CLI
+rerun PASS 48/48; frozen analyzer/schema/dataset/lockfile diff is empty. Documentation
+checks PASS for 10 Markdown files / 85 relative targets, fences, both status histories
+and whitespace. `npm ci` and package preview/inspection PASS (85 allowed files).
+The first local `npm run check` passes 413/416: two existing benchmark CLI assertions
+and one guided budget completion exceed their short deadlines under host load above
+300. All affected cases pass isolated without changes. No deadline or assertion is
+relaxed, and no runtime/test code changes during this review. Final standard CI and
+explicit evaluation results are recorded on PR #17; successful Node 22/24 CI on
+the integrated tree is required before the authorized merge. Logs remain ignored
+under `.local/pr17-merge-review/`. Live qualification remains NOT_RUN.
+
+## Opt-in output-token limit — 2026-12-06
+
+Added explicit `maxOutputTokens` (1–32,768) to the existing chat client and private
+benchmark manifest. The wire sends `max_tokens` only when configured; uncapped
+requests/versions/defaults remain unchanged. Explicit budgets participate in client
+provenance and mismatched manifests fail preflight. Truncation remains failed;
+independent deadlines, byte bounds, V1 and exact source validation are unchanged.
+
+PASS on Node 22.22.2 / npm 10.9.7: 100 focused model/benchmark tests; `npm ci`;
+`npm run check` (416/416 tests, no skips; typechecks/build/examples/diagnostics);
+explicit `npm run eval:all`; package dry run. Provider cap enforcement and actual
+performance are separate live measurements, retained privately rather than inferred
+from mocks. No fresh coverage percentage, independent accuracy or promotion claim.
+Flaggr, package dependencies, frozen labels and all deterministic analyzers are unchanged.
+
+## PR #17 review — 2026-12-05
+
+Reproduced caller request IDs entering guided system instructions in both decoding
+modes. Keep the literal ID only in user data and the decoder constraint; strict
+identity, source and category validation remains unchanged. Guided client revisions
+are `chat-json-v3` / `chat-json-object-v2`; old guided live manifests are rejected
+instead of silently acquiring a changed prompt. Preserve all historical reports.
+
+PASS: two regressions fail before the fix and pass afterward; focused model/benchmark
+tests 91/91; `npm ci`; `npm run check` (407/407 tests, no skips, all examples and
+diagnostics); explicit `npm run eval:all`; `npm pack --dry-run --json` (85 files, no
+private/eval/test/model artifacts). Node 22.22.2 / npm 10.9.7. No fresh coverage
+percentage or live model run was measured in this review. Corrected-revision live
+quality, independent/held-out comparisons and production activation remain NOT_RUN.
+V1, default v1 transport, deterministic analyzers, labels and dependencies are unchanged.
+
+## Sprint 2 real inference development — 2026-12-05
+
+Base: verified main `6226ffd`. Reused T7A/T7B with the installed, previously approved
+local Qwen model. Added explicit schema-guided client revisions, including JSON-object
+generation with unchanged strict local validation. All original defaults, V1 schemas,
+deterministic analyzers, frozen labels, dependencies and package contents remain intact.
+Actual source-grounded positive findings now execute through the trained model; schema,
+span and timeout failures are rejected. This is not model qualification or a cutover.
+
+PASS: focused model/benchmark tests 89/89; `npm ci`; `npm run check` (405/405 tests,
+no skips, typechecks/build/examples/diagnostics); explicit `npm run eval:all`;
+`npm pack --dry-run --json` (85 files, no private/evaluation/test/model artifacts).
+Node 22.22.2 / npm 10.9.7. Mock diagnostics remain separate and unchanged.
+Focused coverage for `dist/model/chat-completions-client.js`: 100% lines, 95.51%
+branches, 87.50% functions; this is not whole-library coverage or model accuracy.
+
+Actual quality/reliability diagnostics include misses, invalid source evidence and
+timeouts. Exact results/configuration/source hashes remain private; no model is
+promoted. Reviewed/held-out comparison, production load/cost, calibration, live-source
+actions and deployment are NOT_RUN. [Procedure, model choice, coverage and gates](docs/SPRINT2_REAL_INFERENCE.md).
+Older NOT_RUN statements below describe their dated preparation-only phases.
+
 ## PR #18 documentation review — 2026-12-06
 
 The status refresh below describes the merged baseline through PR #16 and its

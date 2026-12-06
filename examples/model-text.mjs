@@ -13,9 +13,16 @@ if (!endpoint || !modelId || !modelVersion) {
   console.log(JSON.stringify({ liveModel: 'NOT_RUN', reason: 'Explicit endpoint/model/version not configured.' }));
 } else {
   try {
+    const responseFormat = process.env.TOXIPLY_MODEL_RESPONSE_FORMAT ?? 'json_schema';
+    if (responseFormat !== 'json_schema' && responseFormat !== 'json_object') throw new Error();
+    const tokenBudget = process.env.TOXIPLY_MODEL_MAX_OUTPUT_TOKENS;
+    if (tokenBudget !== undefined && !/^[1-9]\d{0,4}$/u.test(tokenBudget)) throw new Error();
     const client = createChatCompletionsClient({ endpoint,
       allowedOrigins: [process.env.TOXIPLY_MODEL_ALLOWED_ORIGIN ?? ''],
       allowInsecureLoopback: process.env.TOXIPLY_MODEL_ALLOW_LOOPBACK === 'true',
+      requestBoundSchema: process.env.TOXIPLY_MODEL_REQUEST_BOUND_SCHEMA === 'true',
+      responseFormat,
+      ...(tokenBudget === undefined ? {} : {maxOutputTokens:Number(tokenBudget)}),
       ...(process.env.TOXIPLY_MODEL_API_KEY ? { apiKey: process.env.TOXIPLY_MODEL_API_KEY } : {}),
     });
     const engine = createAnalyzer(createModelTextAnalyzer({ modelId, modelVersion, client,

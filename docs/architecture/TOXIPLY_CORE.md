@@ -1,5 +1,30 @@
 # Independent Toxiply core
 
+## Optional generation bounds
+
+The existing chat client accepts an explicit `maxOutputTokens` generation budget.
+The corresponding wire `max_tokens` value is captured at construction and recorded
+in the client version/fingerprint. No option means the original wire/provenance and
+defaults. Benchmark configuration binds the exact cap to that version; no runtime
+router or new provider interface is introduced. The server-side generation request
+does not replace strict validation, the wall-clock deadline or the response-byte
+bound. Truncated output remains unavailable failed evidence. V1 has no new fields.
+
+## Sprint 2 real inference boundary
+
+The optional client revision `chat-json-v3` supplies request-bound schema and literal
+UTF-16 source coordinates to an explicitly approved model. It changes generation
+guidance only; strict validation, V1, deterministic analyzers and defaults stay intact.
+`chat-json-object-v2` explicitly changes server decoding to JSON-object generation
+with the same visible schema guidance and mandatory local validation.
+Caller request ID literals stay outside system instructions. Earlier guided revisions
+are retired; their real development results cannot qualify the corrected prompt.
+[Actual local development execution](../SPRINT2_REAL_INFERENCE.md) failed quality
+qualification. Flaggr separately composes an injected V1 engine at its existing
+in-process SHADOW boundary; no Flaggr code or policy enters this package. No automatic
+router, provider, server, action or production cutover is introduced. Earlier T7B
+NOT_RUN statements below describe the original preparation phase.
+
 ## T7B optional benchmark boundary
 
 Repository-only `eval/model-benchmark-config.mjs`, `model-benchmark.mjs` and

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { fixtureModelClient, fixtureModelOptions, fixtureResponse } from '../eval/model-fixture-client.mjs';
-import { prepareBenchmark, BENCHMARK_PROMPT_SHA256 } from '../eval/model-benchmark-config.mjs';
+import { prepareBenchmark, configuredClient, BENCHMARK_PROMPT_SHA256 } from '../eval/model-benchmark-config.mjs';
 import { runModelBenchmark, latencySummary } from '../eval/model-benchmark.mjs';
 import { sha256 } from '../eval/review-dataset.mjs';
 
@@ -35,6 +35,41 @@ test('nearest-rank latency has explicit empty and small-sample denominators', ()
   assert.deepEqual([latencySummary([]).p50Ms,latencySummary([]).p95Ms],[null,null]);
   assert.deepEqual([latencySummary([40,10,30,20]).p50Ms,latencySummary([40,10,30,20]).p95Ms],[20,40]);
   assert.equal(latencySummary([8]).p95Ms,8);
+});
+
+test('live manifest selects a supported client and rejects retired guided revisions without inference', () => {
+  const {config,datasetText}=setup();
+  config.mode='live';
+  config.authorization={approvedBy:'FICTIONAL_TEST_ONLY',approvedAt:'2026-12-05T00:00:00.000Z',
+    modelUseAuthorized:true,endpointUseAuthorized:true,dataUseAuthorized:true,
+    permissionRecord:'Fictional mock declaration',privacyRetentionAccessRecord:'Fictional mock declaration'};
+  config.endpoint={url:'http://127.0.0.1:1234/v1/chat/completions',allowedOrigins:['http://127.0.0.1:1234'],allowInsecureLoopback:true,credentialEnv:null};
+  for(const version of ['chat-json-v1','chat-json-v3','chat-json-object-v2']){
+    config.client={...config.client,id:'chat-completions-json',version};
+    const prepared=prepareBenchmark(JSON.stringify(config),datasetText);
+    assert.equal(configuredClient(prepared.config).version,version);
+  }
+  for (const version of ['chat-json-v2','chat-json-object-v1','chat-json-v999']) {
+    config.client.version=version;
+    assert.throws(()=>prepareBenchmark(JSON.stringify(config),datasetText),/invalid_benchmark/);
+  }
+  for (const tokens of [512,1024]) for (const base of ['chat-json-v1','chat-json-v3','chat-json-object-v2']) {
+    config.execution.maxOutputTokens=tokens;
+    config.client.version=`${base}+max-tokens-${tokens}`;
+    const prepared=prepareBenchmark(JSON.stringify(config),datasetText);
+    assert.equal(configuredClient(prepared.config).version,config.client.version);
+  }
+  for (const [tokens,version] of [[512,'chat-json-v3'],[1024,'chat-json-v3+max-tokens-512'],
+    [undefined,'chat-json-v3+max-tokens-512'],[0,'chat-json-v3+max-tokens-0'],
+    [32769,'chat-json-v3+max-tokens-32769']]) {
+    config.execution.maxOutputTokens=tokens;config.client.version=version;
+    assert.throws(()=>prepareBenchmark(JSON.stringify(config),datasetText),/invalid_benchmark/);
+  }
+});
+
+test('canned mock configuration cannot claim an enforced provider token budget', () => {
+  const {config,datasetText}=setup();config.execution.maxOutputTokens=512;
+  assert.throws(()=>prepareBenchmark(JSON.stringify(config),datasetText),/invalid_benchmark/);
 });
 
 test('one inference per applicable case; all baseline comparisons reuse results', async () => {

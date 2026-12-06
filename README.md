@@ -4,6 +4,15 @@ Toxiply is an independent TypeScript content-intelligence library. It analyzes t
 
 ## Run and use
 
+Sprint 2 exercised an owner-authorized local Qwen model through the real adapter and
+benchmark runner. Its structured-output development diagnostic **fails the quality
+gate**; no analyzer is promoted. See [actual results, configuration, category coverage
+and remaining gates](docs/SPRINT2_REAL_INFERENCE.md). Independent reviews remain pending.
+
+The optional model client also accepts an explicit [output-token budget](docs/MODEL_TEXT_ANALYZER.md).
+Omitting it preserves current behavior. Token-truncated responses remain failed, and
+benchmark manifests must pin the exact budget/client revision. No cap is enabled by default.
+
 Requires Node.js 22 or later and npm:
 
 ```sh

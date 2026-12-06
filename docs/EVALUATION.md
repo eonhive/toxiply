@@ -1,5 +1,37 @@
 # Text evaluation and compatibility baseline
 
+## Explicit output-token experiments — 2026-12-06
+
+The optional chat-client budget is recorded in the client fingerprint and private
+benchmark execution manifest. Uncapped baselines stay unchanged. Preflight rejects
+budget/version mismatches; endpoint regressions verify transmission, snapshotting,
+provenance separation and failure on truncation, deadline and byte-limit violations.
+No rejection is counted as benign. Frozen labels/categories and strict source evidence
+remain intact. Actual cap comparisons and approval/runtime records stay private;
+synthetic development results are not independent or held-out validation. The current
+string transport has no separate reliable truncation/usage counter; report unavailable
+telemetry explicitly. No new quality, accuracy or default-promotion claim is implied.
+
+## PR #17 review — prompt role separation
+
+Two regressions reproduce caller request ID literals entering guided system
+instructions, then pass after the repair. Guided provenance is now `chat-json-v3` /
+`chat-json-object-v2`; retired live manifests are rejected before inference. The base
+adapter prompt/hash, default transport, mock diagnostics and frozen labels remain
+unchanged. Historical private model results apply only to their original revisions.
+Corrected-revision live execution and independent review remain NOT_RUN; mock role
+separation tests do not establish real-model prompt-injection resistance or accuracy.
+
+## Sprint 2 actual inference — 2026-12-05
+
+[The local Qwen development run](SPRINT2_REAL_INFERENCE.md) uses the real T7A/T7B
+path and frozen public synthetic datasets. Model quality fails despite structurally
+valid JSON: the schema-constrained diagnostic returned all-zero scores. Exact counts,
+latencies and both client-revision comparisons remain in private reports. Structural
+span validity is distinct from evidence relevance. No labels, algorithms or defaults changed. Independent reviews
+are still missing; reviewed/held-out comparisons and production qualification are
+NOT_RUN. Historical mock metrics below remain separate from this real execution.
+
 ## T7B benchmark preparation — live NOT_RUN
 
 PR #14 review repair snapshots inference limits before custom clients run. Mutating

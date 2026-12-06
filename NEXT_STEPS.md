@@ -2,12 +2,17 @@
 
 Updated: 2026-12-06
 
-Scope: merged main through PR #16. [Pending guided-inference PR #17](https://github.com/eonhive/toxiply/pull/17)
-records separately approved local Qwen development experiments, including source-grounded
-findings, classification errors, invalid evidence and timeouts. Those reports belong to
-their original client/prompt revisions; they are not independent validation. Execution
-of the corrected guided revisions remains NOT_RUN in that review. This roadmap does
-not supersede that pending work or authorize another model run.
+The reviewed [guided-inference implementation in PR #17](https://github.com/eonhive/toxiply/pull/17)
+adds explicit schema guidance, JSON-object decoding and an optional output-token
+budget to the existing client/benchmark path. Guided revisions are `chat-json-v3`
+and `chat-json-object-v2`; configured budgets add `+max-tokens-N`. Defaults and
+strict local identity/category/source-span/deadline/byte validation stay unchanged.
+
+Separately approved original local Qwen experiments produced source-grounded findings,
+classification errors, invalid evidence and timeouts. Preserve their immutable private
+reports and original client/prompt revisions. They do not qualify the corrected
+revisions or establish independent accuracy. Corrected-revision live remeasurement
+and the independent 65-case review remain NOT_RUN in this integration review.
 
 T6A, T6B and its v2 repair are merged. [PR #12](https://github.com/eonhive/toxiply/pull/12)
 merged on 2026-11-11 as `9c76279`; it is not awaiting review. The optional candidate
@@ -21,12 +26,12 @@ Subsequent work is also merged: [T7A adapter #13](https://github.com/eonhive/tox
 The typed model adapter and benchmark runner already exist. Their canned fixtures and
 loopback mock tests verify integration, not real-model accuracy or performance.
 
-The next bounded phase for this merged baseline is one approved English model
-benchmark using the existing runner. Its 2026-11-18 readiness checkpoint had no approved
-live configuration and recorded live inference and real-model quality/performance as
-**NOT_RUN**; this is not a claim that no experiment has run on another branch.
-Independent human/held-out validation and calibration remain **NOT_RUN**.
-This status update does not authorize a model call or weight download.
+Next bounded work is an approved, newly frozen comparison of the corrected guided
+revisions and explicit token budgets using the existing runner. Preserve uncapped
+references and include failures, truncation and jointly assessed label errors; do not
+select a default from successful calls alone. The token-budget implementation already
+exists and needs no duplicate framework. Independent human/held-out validation and
+calibration remain **NOT_RUN**. This merge authorizes no model call or weight download.
 
 1. **Approve and freeze inputs for the selected run.** Use the actual approval records
    and supply one model/client profile:

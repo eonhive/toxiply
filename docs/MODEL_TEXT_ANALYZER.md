@@ -6,6 +6,51 @@ Notes: Vibe coded with Codex.
 -->
 # Optional model-backed text analysis — T7A
 
+## Optional output-token budget
+
+`createChatCompletionsClient({ ...options, maxOutputTokens: 1024 })` requests the
+server-side `max_tokens` generation limit. Only integers from 1 through 32,768 are
+accepted; the caller must also respect the selected model's context/capabilities.
+Omitting the option preserves the existing wire request, client version and behavior.
+An explicit limit adds `+max-tokens-N` to the existing client version and therefore
+changes the V1 analyzer fingerprint. The limit is captured at construction; changing
+the options object later cannot change a client's budget or provenance.
+
+This is a server generation request, not a replacement for the independent deadline,
+response-byte bound or strict result validation. Any non-`stop` finish reason,
+including token truncation, remains failed even when the returned inner JSON looks
+complete. A limit cannot guarantee model accuracy or prevent every timeout. No
+partial response is repaired or converted to safe scores. The
+[Ollama compatibility reference](https://docs.ollama.com/api/openai-compatibility)
+lists `max_tokens` for chat completions; verify the actual approved endpoint honors it.
+
+The explicit example accepts `TOXIPLY_MODEL_MAX_OUTPUT_TOKENS=1024`; absent configuration
+still invokes no model. Benchmark manifests use `execution.maxOutputTokens` and the
+matching suffixed client version. Scores, V1 schemas and all unconfigured defaults
+remain unchanged. No token cap is selected automatically.
+
+Sprint 2 adds optional `requestBoundSchema: true` (`chat-json-v3`) and records
+[actual local execution and failed quality qualification](SPRINT2_REAL_INFERENCE.md).
+The default stays `chat-json-v1`; the adapter/base prompt stays `model-json-v2`.
+`responseFormat: 'json_object'` with guidance explicitly selects `chat-json-object-v2`.
+It changes server decoding, while Toxiply still enforces every output rule locally.
+Guided clients include the request-bound schema and bounded literal UTF-16 word coordinates as
+generation guidance. No classification/span is repaired; T7A validation remains
+mandatory. The example opts in with `TOXIPLY_MODEL_REQUEST_BOUND_SCHEMA=true` alongside
+explicit model/endpoint settings. Historical NOT_RUN statements below describe T7A/T7B.
+
+For JSON-object development execution, also set `TOXIPLY_MODEL_RESPONSE_FORMAT=json_object`.
+Unknown formats or JSON-object mode without guidance are rejected. These environment
+variables affect the explicit example only; no library default selects an endpoint.
+
+PR #17 review removed caller-controlled request ID literals from system instructions.
+The ID remains in the user payload and, for schema-constrained decoding, the decoder
+constraint. Exact identity validation is unchanged. This changes guided prompt
+provenance: historical `chat-json-v2` / `chat-json-object-v1` reports apply only to the
+original commit. The benchmark runner rejects those retired live revisions instead
+of silently executing a different prompt. Corrected-revision live benchmarking is
+NOT_RUN in this review; no historical result is relabeled or claimed as a new result.
+
 `createModelTextAnalyzer(options)` implements the existing `TextAnalyzer` interface.
 Use it through `createAnalyzer()` for V1 request validation, capability filtering and
 result validation. No model is invoked by importing the package or calling default

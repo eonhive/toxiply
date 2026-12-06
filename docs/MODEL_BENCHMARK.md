@@ -6,6 +6,48 @@ Notes: Vibe coded with Codex.
 -->
 # T7B: first real-model benchmark preparation
 
+## Explicit generation budgets
+
+An optional `execution.maxOutputTokens` integer (1–32,768) requests the server's
+`max_tokens` limit through the existing transport. Its live client version must be
+the selected base revision plus `+max-tokens-N`, for example:
+
+```json
+{
+  "client": { "id": "chat-completions-json", "version": "chat-json-object-v2+max-tokens-1024" },
+  "execution": { "timeoutMs": 120000, "maxResponseBytes": 65536, "maxCases": 14, "maxOutputTokens": 1024 }
+}
+```
+
+This is a fragment of the existing private manifest, not a complete approval record.
+Preflight rejects missing/mismatched budget-version pairs before inference. Existing
+uncapped manifests remain valid and unchanged. Mock fixture configurations cannot
+claim an enforced provider budget; endpoint tests verify the actual wire field.
+Freeze a new manifest/report for each cap and preserve all historical inputs/results.
+
+Truncation remains failed; deadlines, byte limits, exact evidence and category checks
+are unchanged. A provider can reject or ignore a request field, so evaluate the
+approved endpoint rather than treating the manifest as execution proof. Current
+transport failures include rejected envelope/finish reasons; the string-only client
+does not expose a separate reliable truncation counter or token-usage telemetry.
+Do not invent those metrics or call a rejected truncation a successful classification.
+Private runs compare all requested statuses as well as jointly assessed labels;
+successful-only latency/recall cannot establish improvement.
+
+Sprint 2 records [authorized local execution and quality failures](SPRINT2_REAL_INFERENCE.md).
+Live manifests may select `chat-json-v1` (unchanged default) or explicit
+`chat-json-v3` (request-bound schema guidance) or `chat-json-object-v2` (the same guidance
+with JSON-object generation and unchanged strict local validation). The base prompt revision/hash remains
+`model-json-v2`; client revision is separately fingerprinted. Private configuration,
+datasets and reports remain outside Git. Historical NOT_RUN evidence below describes
+the original preparation-only phase. `eval:all` still performs mocks only.
+
+PR #17 review keeps caller request ID literals in user data, outside system
+instructions. Retired guided revisions `chat-json-v2` / `chat-json-object-v1` are
+rejected before execution. Preserve their private manifests/reports unchanged;
+reproducing them requires the original commit/source snapshot. New guided revisions
+need a new frozen manifest and run; their live execution is NOT_RUN in this review.
+
 Review of merged PR #14 found that a client mutating its passed limits object could
 change benchmark audit bounds or hide a deadline event, although T7A still rejected
 failed inference correctly. The wrapper now snapshots the original byte limit and
