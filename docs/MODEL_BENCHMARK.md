@@ -6,6 +6,34 @@ Notes: Vibe coded with Codex.
 -->
 # T7B: first real-model benchmark preparation
 
+## Explicit generation budgets
+
+An optional `execution.maxOutputTokens` integer (1–32,768) requests the server's
+`max_tokens` limit through the existing transport. Its live client version must be
+the selected base revision plus `+max-tokens-N`, for example:
+
+```json
+{
+  "client": { "id": "chat-completions-json", "version": "chat-json-object-v2+max-tokens-1024" },
+  "execution": { "timeoutMs": 120000, "maxResponseBytes": 65536, "maxCases": 14, "maxOutputTokens": 1024 }
+}
+```
+
+This is a fragment of the existing private manifest, not a complete approval record.
+Preflight rejects missing/mismatched budget-version pairs before inference. Existing
+uncapped manifests remain valid and unchanged. Mock fixture configurations cannot
+claim an enforced provider budget; endpoint tests verify the actual wire field.
+Freeze a new manifest/report for each cap and preserve all historical inputs/results.
+
+Truncation remains failed; deadlines, byte limits, exact evidence and category checks
+are unchanged. A provider can reject or ignore a request field, so evaluate the
+approved endpoint rather than treating the manifest as execution proof. Current
+transport failures include rejected envelope/finish reasons; the string-only client
+does not expose a separate reliable truncation counter or token-usage telemetry.
+Do not invent those metrics or call a rejected truncation a successful classification.
+Private runs compare all requested statuses as well as jointly assessed labels;
+successful-only latency/recall cannot establish improvement.
+
 Sprint 2 records [authorized local execution and quality failures](SPRINT2_REAL_INFERENCE.md).
 Live manifests may select `chat-json-v1` (unchanged default) or explicit
 `chat-json-v3` (request-bound schema guidance) or `chat-json-object-v2` (the same guidance

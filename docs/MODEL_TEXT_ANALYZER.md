@@ -6,6 +6,29 @@ Notes: Vibe coded with Codex.
 -->
 # Optional model-backed text analysis — T7A
 
+## Optional output-token budget
+
+`createChatCompletionsClient({ ...options, maxOutputTokens: 1024 })` requests the
+server-side `max_tokens` generation limit. Only integers from 1 through 32,768 are
+accepted; the caller must also respect the selected model's context/capabilities.
+Omitting the option preserves the existing wire request, client version and behavior.
+An explicit limit adds `+max-tokens-N` to the existing client version and therefore
+changes the V1 analyzer fingerprint. The limit is captured at construction; changing
+the options object later cannot change a client's budget or provenance.
+
+This is a server generation request, not a replacement for the independent deadline,
+response-byte bound or strict result validation. Any non-`stop` finish reason,
+including token truncation, remains failed even when the returned inner JSON looks
+complete. A limit cannot guarantee model accuracy or prevent every timeout. No
+partial response is repaired or converted to safe scores. The
+[Ollama compatibility reference](https://docs.ollama.com/api/openai-compatibility)
+lists `max_tokens` for chat completions; verify the actual approved endpoint honors it.
+
+The explicit example accepts `TOXIPLY_MODEL_MAX_OUTPUT_TOKENS=1024`; absent configuration
+still invokes no model. Benchmark manifests use `execution.maxOutputTokens` and the
+matching suffixed client version. Scores, V1 schemas and all unconfigured defaults
+remain unchanged. No token cap is selected automatically.
+
 Sprint 2 adds optional `requestBoundSchema: true` (`chat-json-v3`) and records
 [actual local execution and failed quality qualification](SPRINT2_REAL_INFERENCE.md).
 The default stays `chat-json-v1`; the adapter/base prompt stays `model-json-v2`.

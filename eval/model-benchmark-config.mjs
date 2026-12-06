@@ -19,6 +19,16 @@ export const BENCHMARK_PROMPT_SHA256 = sha256(MODEL_INSTRUCTIONS);
 export class BenchmarkError extends Error {
   constructor(code) { super(code); this.code = code; }
 }
+const clientProfiles = [
+  { version:'chat-json-v1', requestBoundSchema:false, responseFormat:'json_schema' },
+  { version:'chat-json-v3', requestBoundSchema:true, responseFormat:'json_schema' },
+  { version:'chat-json-object-v2', requestBoundSchema:true, responseFormat:'json_object' },
+];
+function selectedClientProfile(config) {
+  const tokens = config.execution.maxOutputTokens;
+  const suffix = tokens === undefined ? '' : `+max-tokens-${tokens}`;
+  return clientProfiles.find(profile => config.client.version === profile.version + suffix);
+}
 export const benchmarkConfigSchema = z.strictObject({
   schemaVersion: z.literal('toxiply.model-benchmark.v1'),
   mode: z.enum(['live', 'mock']), benchmarkId: z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/u),
@@ -36,14 +46,16 @@ export const benchmarkConfigSchema = z.strictObject({
   profile: z.strictObject({ categories: z.array(z.enum(['toxicity','harassment','hate','threat','sexual_risk','spam_scam'])).min(1).max(6),
     languages: z.array(z.string().regex(/^[a-z]{2,8}(-[a-z0-9]{1,8})*$/u).max(35)).min(1).max(32), supportsContext: z.boolean() }),
   execution: z.strictObject({ timeoutMs: z.number().int().min(1).max(120000),
-    maxResponseBytes: z.number().int().min(1).max(1048576), maxCases: z.number().int().min(1).max(1000) }),
+    maxResponseBytes: z.number().int().min(1).max(1048576), maxCases: z.number().int().min(1).max(1000),
+    maxOutputTokens: z.number().int().min(1).max(32768).optional() }),
   dataset: z.strictObject({ id: identity, version: identity, sha256: hash, referenceSha256: z.array(hash).max(64) }),
   runtime: z.strictObject({ server: description, hardware: description, software: description, notes: description }),
 }).superRefine((config, ctx) => {
   if ((config.mode === 'live' && (!config.authorization || !config.endpoint
       || config.client.id !== 'chat-completions-json'
-      || !['chat-json-v1', 'chat-json-v3', 'chat-json-object-v2'].includes(config.client.version)))
-    || (config.mode === 'mock' && (config.authorization !== null || config.endpoint !== null))
+      || !selectedClientProfile(config)))
+    || (config.mode === 'mock' && (config.authorization !== null || config.endpoint !== null
+      || config.execution.maxOutputTokens !== undefined))
     || new Set(config.profile.categories).size !== config.profile.categories.length
     || new Set(config.profile.languages).size !== config.profile.languages.length
     || new Set(config.dataset.referenceSha256).size !== config.dataset.referenceSha256.length) {
@@ -79,12 +91,14 @@ export function modelOptions(config, client) {
 
 export function configuredClient(config) {
   if (config.mode !== 'live' || !config.endpoint || !config.authorization) throw new BenchmarkError('live_configuration_required');
+  const profile = selectedClientProfile(config);
+  if (!profile) throw new BenchmarkError('client_identity_mismatch');
   const apiKey = config.endpoint.credentialEnv ? process.env[config.endpoint.credentialEnv] : undefined;
   if (config.endpoint.credentialEnv && !apiKey) throw new BenchmarkError('credential_missing');
   return createChatCompletionsClient({ endpoint: config.endpoint.url, allowedOrigins: config.endpoint.allowedOrigins,
     allowInsecureLoopback: config.endpoint.allowInsecureLoopback,
-    requestBoundSchema: config.client.version !== 'chat-json-v1',
-    responseFormat: config.client.version === 'chat-json-object-v2' ? 'json_object' : 'json_schema',
+    requestBoundSchema: profile.requestBoundSchema, responseFormat: profile.responseFormat,
+    ...(config.execution.maxOutputTokens === undefined ? {} : {maxOutputTokens:config.execution.maxOutputTokens}),
     ...(apiKey ? { apiKey } : {}) });
 }
 

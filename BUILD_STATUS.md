@@ -1,5 +1,20 @@
 # Build status
 
+## Opt-in output-token limit — 2026-12-06
+
+Added explicit `maxOutputTokens` (1–32,768) to the existing chat client and private
+benchmark manifest. The wire sends `max_tokens` only when configured; uncapped
+requests/versions/defaults remain unchanged. Explicit budgets participate in client
+provenance and mismatched manifests fail preflight. Truncation remains failed;
+independent deadlines, byte bounds, V1 and exact source validation are unchanged.
+
+PASS on Node 22.22.2 / npm 10.9.7: 100 focused model/benchmark tests; `npm ci`;
+`npm run check` (416/416 tests, no skips; typechecks/build/examples/diagnostics);
+explicit `npm run eval:all`; package dry run. Provider cap enforcement and actual
+performance are separate live measurements, retained privately rather than inferred
+from mocks. No fresh coverage percentage, independent accuracy or promotion claim.
+Flaggr, package dependencies, frozen labels and all deterministic analyzers are unchanged.
+
 ## PR #17 review — 2026-12-05
 
 Reproduced caller request IDs entering guided system instructions in both decoding

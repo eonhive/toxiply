@@ -15,6 +15,8 @@ export interface ChatCompletionsClientOptions {
   requestBoundSchema?: boolean;
   /** JSON-object decoding requires model-visible schema guidance and strict local validation. */
   responseFormat?: 'json_schema' | 'json_object';
+  /** Optional server-side generation budget, from 1 through 32,768 tokens. */
+  maxOutputTokens?: number;
 }
 
 export function createChatCompletionsClient(options: ChatCompletionsClientOptions): ModelInferenceClient {
@@ -22,10 +24,14 @@ export function createChatCompletionsClient(options: ChatCompletionsClientOption
   let authorization: string | undefined;
   let requestBoundSchema: boolean;
   let responseFormat: 'json_schema' | 'json_object';
+  let maxOutputTokens: number | undefined;
   try {
     endpoint = new URL(options.endpoint);
     if (options.requestBoundSchema !== undefined && typeof options.requestBoundSchema !== 'boolean') throw new Error();
     requestBoundSchema = options.requestBoundSchema === true;
+    maxOutputTokens = options.maxOutputTokens;
+    if (maxOutputTokens !== undefined && (!Number.isSafeInteger(maxOutputTokens)
+      || maxOutputTokens < 1 || maxOutputTokens > 32_768)) throw new Error();
     responseFormat = options.responseFormat ?? 'json_schema';
     if (!['json_schema', 'json_object'].includes(responseFormat)
       || (responseFormat === 'json_object' && !requestBoundSchema)) throw new Error();
@@ -40,8 +46,10 @@ export function createChatCompletionsClient(options: ChatCompletionsClientOption
     }
   } catch { throw new Error('Invalid model endpoint configuration.'); }
   const target = endpoint.href;
-  const version = responseFormat === 'json_object' ? 'chat-json-object-v2'
+  const baseVersion = responseFormat === 'json_object' ? 'chat-json-object-v2'
     : requestBoundSchema ? 'chat-json-v3' : 'chat-json-v1';
+  // A configured budget changes inference provenance, not the unconfigured client.
+  const version = maxOutputTokens === undefined ? baseVersion : `${baseVersion}+max-tokens-${maxOutputTokens}`;
   return { id: 'chat-completions-json', version, async infer(input, limits) {
     try {
       const schema = requestBoundSchema ? bindSchema(input) : input.responseSchema;
@@ -56,6 +64,7 @@ export function createChatCompletionsClient(options: ChatCompletionsClientOption
         method: 'POST', redirect: 'error', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
         headers: { 'content-type': 'application/json', ...(authorization ? { authorization } : {}) },
         body: JSON.stringify({ model: input.modelId, temperature: 0, stream: false,
+          ...(maxOutputTokens === undefined ? {} : { max_tokens: maxOutputTokens }),
           messages: [{ role: 'system', content: instructions },
             { role: 'user', content: JSON.stringify({ modelId: input.modelId,
               modelVersion: input.modelVersion, request: input.request,

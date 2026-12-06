@@ -1,5 +1,22 @@
 # Toxiply core decisions
 
+## T-036 — Output-token limits are explicit and provenance-bound
+
+**Status:** implemented for review · **Date:** 2026-12-06
+
+Add optional `maxOutputTokens` (integer 1–32,768) to the existing chat client; request
+`max_tokens` only when supplied. Preserve the original unconfigured wire/client
+versions. Record explicit budgets as `+max-tokens-N` in client provenance, which
+participates in the existing V1 fingerprint. Snapshot the value before inference.
+
+Bind the optional benchmark execution field to its exact client version and reject
+mismatches before inference. Canned mocks cannot attest enforcement of a provider cap.
+Token truncation still fails even if inner JSON parses; keep the independent deadline,
+byte limit, exact source evidence and category validation. No public V1 schema,
+algorithm, label, default provider, package dependency or Flaggr change follows.
+Compare explicitly approved local runs privately; a cap is not a quality claim,
+automatic timeout cure, permission record, or reason to promote a model or merge.
+
 ## T-035 — Caller request identity remains untrusted model input
 
 **Status:** implemented for review · **Date:** 2026-12-05

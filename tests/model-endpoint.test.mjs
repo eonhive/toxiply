@@ -48,6 +48,7 @@ test('full V1 request -> model adapter -> isolated chat server -> validated V1 r
     assert.equal(captured.model, fixtureModelOptions.modelId);
     assert.equal(captured.stream, false);
     assert.equal(captured.temperature, 0);
+    assert.equal(Object.hasOwn(captured,'max_tokens'), false);
     assert.equal(captured.response_format.json_schema.strict, true);
     assert.equal(captured.messages[0].content, MODEL_INSTRUCTIONS);
     const data = JSON.parse(captured.messages[1].content);
@@ -113,6 +114,78 @@ test('explicit JSON-object decoding retains schema guidance and exact positive e
   assert.equal(result.status,'completed');
   assert.ok(result.findings.some(f=>f.score>0));
   assert.equal(result.evidence[0].end,16);
+});
+
+for (const [guided,responseFormat,baseVersion] of [
+  [false,'json_schema','chat-json-v1'], [true,'json_schema','chat-json-v3'],
+  [true,'json_object','chat-json-object-v2'],
+]) {
+  test(`output-token budget is transmitted and frozen for ${baseVersion}`, async t => {
+    const config = await serve(t, async (req,res) => {
+      const wire = await body(req);
+      assert.equal(wire.max_tokens,512);
+      res.setHeader('content-type','application/json');
+      res.end(JSON.stringify(envelope(fixtureResponse(JSON.parse(wire.messages[1].content)))));
+    });
+    const options = {endpoint:config.endpoint,allowedOrigins:[config.origin],allowInsecureLoopback:true,
+      requestBoundSchema:guided,responseFormat,maxOutputTokens:512};
+    const client = createChatCompletionsClient(options);
+    options.maxOutputTokens=1024;
+    assert.equal(client.version,`${baseVersion}+max-tokens-512`);
+    const limited = createModelTextAnalyzer({...fixtureModelOptions,client});
+    const other = createModelTextAnalyzer({...fixtureModelOptions,client:createChatCompletionsClient(options)});
+    const unlimited = createModelTextAnalyzer({...fixtureModelOptions,
+      client:createChatCompletionsClient({...options,maxOutputTokens:undefined})});
+    assert.notEqual(limited.descriptor.version,other.descriptor.version);
+    assert.notEqual(limited.descriptor.version,unlimited.descriptor.version);
+    const result = await createAnalyzer(limited).analyze(request());
+    assert.equal(result.status,'completed');
+    assert.ok(result.findings.some(f=>f.score>0));
+    assert.equal(result.confidence.calibrated,false);
+  });
+}
+
+test('output-token budget rejects invalid values before network execution', () => {
+  const options={endpoint:'http://127.0.0.1:1234/v1/chat/completions',
+    allowedOrigins:['http://127.0.0.1:1234'],allowInsecureLoopback:true};
+  for (const maxOutputTokens of [null,0,-1,0.5,32769,NaN,Infinity,'512',true]) {
+    assert.throws(()=>createChatCompletionsClient({...options,maxOutputTokens}),/Invalid model endpoint configuration/);
+  }
+  assert.equal(createChatCompletionsClient({...options,maxOutputTokens:1}).version,'chat-json-v1+max-tokens-1');
+  assert.equal(createChatCompletionsClient({...options,maxOutputTokens:32768}).version,'chat-json-v1+max-tokens-32768');
+});
+
+for (const responseFormat of ['json_schema','json_object']) {
+  test(`capped ${responseFormat} rejects truncation even when the inner result is valid JSON`, async t => {
+    const config=await serve(t,async(req,res)=>{
+      const wire=await body(req);assert.equal(wire.max_tokens,512);
+      const output=envelope(fixtureResponse(JSON.parse(wire.messages[1].content)));
+      output.choices[0].finish_reason='length';
+      res.setHeader('content-type','application/json');res.end(JSON.stringify(output));
+    });
+    const client=createChatCompletionsClient({endpoint:config.endpoint,allowedOrigins:[config.origin],
+      allowInsecureLoopback:true,requestBoundSchema:true,responseFormat,maxOutputTokens:512});
+    const result=await createAnalyzer(createModelTextAnalyzer({...fixtureModelOptions,client})).analyze(request());
+    assert.equal(result.status,'failed');assert.deepEqual(result.findings,[]);assert.deepEqual(result.evidence,[]);
+  });
+}
+
+test('output-token budget does not replace the independent wall-clock deadline', async t => {
+  const config=await serve(t,()=>{});
+  const client=createChatCompletionsClient({endpoint:config.endpoint,allowedOrigins:[config.origin],
+    allowInsecureLoopback:true,maxOutputTokens:512});
+  const result=await createAnalyzer(createModelTextAnalyzer({...fixtureModelOptions,client,timeoutMs:100})).analyze(request());
+  assert.equal(result.status,'failed');assert.deepEqual(result.findings,[]);
+});
+
+test('output-token budget does not replace the response-byte limit', async t => {
+  const config=await serve(t,async(req,res)=>{
+    await body(req);res.setHeader('content-type','application/json');res.end('x'.repeat(2048));
+  });
+  const client=createChatCompletionsClient({endpoint:config.endpoint,allowedOrigins:[config.origin],
+    allowInsecureLoopback:true,maxOutputTokens:512});
+  const result=await createAnalyzer(createModelTextAnalyzer({...fixtureModelOptions,client,maxResponseBytes:1024})).analyze(request());
+  assert.equal(result.status,'failed');assert.deepEqual(result.findings,[]);
 });
 
 for (const responseFormat of ['json_schema', 'json_object']) {

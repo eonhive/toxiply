@@ -1,5 +1,15 @@
 # Next steps
 
+## Explicit output-token experiment — 2026-12-06
+
+The optional client/benchmark budget is implemented and mock-tested. Omitting it
+preserves all current defaults. Live manifests must pair `execution.maxOutputTokens`
+with the selected client version plus `+max-tokens-N`. Compare private approved runs
+against the frozen uncapped baselines, including failures, truncation risks, exact
+evidence, matched-label errors and latency. Do not select a default cap or model from
+successful-only scores. Runtime bounds do not resolve independent-review or quality
+gates. No merge, publication, deployment or Flaggr change is authorized.
+
 ## PR #17 review handoff — 2026-12-05
 
 Guided clients now keep caller request ID literals outside system instructions.

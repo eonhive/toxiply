@@ -1,5 +1,15 @@
 # Independent Toxiply core
 
+## Optional generation bounds
+
+The existing chat client accepts an explicit `maxOutputTokens` generation budget.
+The corresponding wire `max_tokens` value is captured at construction and recorded
+in the client version/fingerprint. No option means the original wire/provenance and
+defaults. Benchmark configuration binds the exact cap to that version; no runtime
+router or new provider interface is introduced. The server-side generation request
+does not replace strict validation, the wall-clock deadline or the response-byte
+bound. Truncated output remains unavailable failed evidence. V1 has no new fields.
+
 ## Sprint 2 real inference boundary
 
 The optional client revision `chat-json-v3` supplies request-bound schema and literal

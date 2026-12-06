@@ -53,6 +53,23 @@ test('live manifest selects a supported client and rejects retired guided revisi
     config.client.version=version;
     assert.throws(()=>prepareBenchmark(JSON.stringify(config),datasetText),/invalid_benchmark/);
   }
+  for (const tokens of [512,1024]) for (const base of ['chat-json-v1','chat-json-v3','chat-json-object-v2']) {
+    config.execution.maxOutputTokens=tokens;
+    config.client.version=`${base}+max-tokens-${tokens}`;
+    const prepared=prepareBenchmark(JSON.stringify(config),datasetText);
+    assert.equal(configuredClient(prepared.config).version,config.client.version);
+  }
+  for (const [tokens,version] of [[512,'chat-json-v3'],[1024,'chat-json-v3+max-tokens-512'],
+    [undefined,'chat-json-v3+max-tokens-512'],[0,'chat-json-v3+max-tokens-0'],
+    [32769,'chat-json-v3+max-tokens-32769']]) {
+    config.execution.maxOutputTokens=tokens;config.client.version=version;
+    assert.throws(()=>prepareBenchmark(JSON.stringify(config),datasetText),/invalid_benchmark/);
+  }
+});
+
+test('canned mock configuration cannot claim an enforced provider token budget', () => {
+  const {config,datasetText}=setup();config.execution.maxOutputTokens=512;
+  assert.throws(()=>prepareBenchmark(JSON.stringify(config),datasetText),/invalid_benchmark/);
 });
 
 test('one inference per applicable case; all baseline comparisons reuse results', async () => {

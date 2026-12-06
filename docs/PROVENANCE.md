@@ -1,5 +1,12 @@
 # Native extraction provenance and validation
 
+## Optional output-token budgets — 2026-12-06
+
+The transport budget, manifest binding and regressions were independently authored
+for this repository using existing TypeScript, Zod and Node facilities. Runtime model
+weights and private benchmark reports remain outside the package. The optional cap
+does not modify frozen algorithms, labels, V1 schemas or the existing license status.
+
 ## T7B benchmark preparation and T7A review
 
 The runner/configuration/tests were independently authored with repository modules,
