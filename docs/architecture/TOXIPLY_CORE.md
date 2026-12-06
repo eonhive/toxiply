@@ -2,11 +2,13 @@
 
 ## Sprint 2 real inference boundary
 
-The optional client revision `chat-json-v2` supplies request-bound schema and literal
+The optional client revision `chat-json-v3` supplies request-bound schema and literal
 UTF-16 source coordinates to an explicitly approved model. It changes generation
 guidance only; strict validation, V1, deterministic analyzers and defaults stay intact.
-`chat-json-object-v1` explicitly changes server decoding to JSON-object generation
+`chat-json-object-v2` explicitly changes server decoding to JSON-object generation
 with the same visible schema guidance and mandatory local validation.
+Caller request ID literals stay outside system instructions. Earlier guided revisions
+are retired; their real development results cannot qualify the corrected prompt.
 [Actual local development execution](../SPRINT2_REAL_INFERENCE.md) failed quality
 qualification. Flaggr separately composes an injected V1 engine at its existing
 in-process SHADOW boundary; no Flaggr code or policy enters this package. No automatic

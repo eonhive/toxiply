@@ -8,11 +8,17 @@ Notes: Vibe coded with Codex.
 
 Sprint 2 records [authorized local execution and quality failures](SPRINT2_REAL_INFERENCE.md).
 Live manifests may select `chat-json-v1` (unchanged default) or explicit
-`chat-json-v2` (request-bound schema guidance) or `chat-json-object-v1` (the same guidance
+`chat-json-v3` (request-bound schema guidance) or `chat-json-object-v2` (the same guidance
 with JSON-object generation and unchanged strict local validation). The base prompt revision/hash remains
 `model-json-v2`; client revision is separately fingerprinted. Private configuration,
 datasets and reports remain outside Git. Historical NOT_RUN evidence below describes
 the original preparation-only phase. `eval:all` still performs mocks only.
+
+PR #17 review keeps caller request ID literals in user data, outside system
+instructions. Retired guided revisions `chat-json-v2` / `chat-json-object-v1` are
+rejected before execution. Preserve their private manifests/reports unchanged;
+reproducing them requires the original commit/source snapshot. New guided revisions
+need a new frozen manifest and run; their live execution is NOT_RUN in this review.
 
 Review of merged PR #14 found that a client mutating its passed limits object could
 change benchmark audit bounds or hide a deadline event, although T7A still rejected

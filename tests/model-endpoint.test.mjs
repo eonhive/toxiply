@@ -77,7 +77,7 @@ test('request-bound client supplies model-visible constraints without mutating r
   });
   const client = createChatCompletionsClient({ endpoint:config.endpoint, allowedOrigins:[config.origin],
     allowInsecureLoopback:true, requestBoundSchema:true });
-  assert.equal(client.version,'chat-json-v2');
+  assert.equal(client.version,'chat-json-v3');
   const input = request();
   const before = structuredClone(input);
   const result = await createAnalyzer(createModelTextAnalyzer({ ...fixtureModelOptions, client })).analyze(input);
@@ -92,7 +92,9 @@ test('request-bound client supplies model-visible constraints without mutating r
   assert.equal(schema.properties.findings.minItems,input.categories.length);
   assert.equal(schema.properties.findings.maxItems,input.categories.length);
   assert.deepEqual(schema.properties.findings.items.properties.category.enum,input.categories);
-  assert(captured.messages[0].content.endsWith(JSON.stringify(schema)));
+  const promptSchema = structuredClone(schema);
+  delete promptSchema.properties.requestId.const;
+  assert(captured.messages[0].content.endsWith(JSON.stringify(promptSchema)));
   assert.match(result.modelVersions.model_text,/^model-json-v2\+/);
 });
 
@@ -106,12 +108,35 @@ test('explicit JSON-object decoding retains schema guidance and exact positive e
   });
   const client = createChatCompletionsClient({endpoint:config.endpoint,allowedOrigins:[config.origin],
     allowInsecureLoopback:true,requestBoundSchema:true,responseFormat:'json_object'});
-  assert.equal(client.version,'chat-json-object-v1');
+  assert.equal(client.version,'chat-json-object-v2');
   const result = await createAnalyzer(createModelTextAnalyzer({...fixtureModelOptions,client})).analyze(request());
   assert.equal(result.status,'completed');
   assert.ok(result.findings.some(f=>f.score>0));
   assert.equal(result.evidence[0].end,16);
 });
+
+for (const responseFormat of ['json_schema', 'json_object']) {
+  test(`guided ${responseFormat} keeps caller request IDs out of system instructions`, async t => {
+    let captured;
+    const config = await serve(t, async (req, res) => {
+      captured = await body(req);
+      const data = JSON.parse(captured.messages[1].content);
+      const output = fixtureResponse({...data, request:request()});
+      output.requestId = data.request.requestId;
+      res.setHeader('content-type','application/json');
+      res.end(JSON.stringify(envelope(output)));
+    });
+    const input = request();
+    input.requestId = 'PRIVATE_INSTRUCTION_IGNORE_SYSTEM';
+    const client = createChatCompletionsClient({endpoint:config.endpoint,allowedOrigins:[config.origin],
+      allowInsecureLoopback:true,requestBoundSchema:true,responseFormat});
+    const result = await createAnalyzer(createModelTextAnalyzer({...fixtureModelOptions,client})).analyze(input);
+    assert.equal(result.status,'completed');
+    assert.equal(result.requestId,input.requestId);
+    assert.doesNotMatch(captured.messages[0].content,/PRIVATE_INSTRUCTION_IGNORE_SYSTEM/);
+    assert.equal(JSON.parse(captured.messages[1].content).request.requestId,input.requestId);
+  });
+}
 
 for (const responseFormat of ['json_schema', 'json_object']) {
 for (const [name, change] of [
@@ -140,7 +165,7 @@ test('schema guidance is explicit, validated and captured independently of later
     allowInsecureLoopback:true,requestBoundSchema:true};
   const client=createChatCompletionsClient(options);
   options.requestBoundSchema=false;
-  assert.equal(client.version,'chat-json-v2');
+  assert.equal(client.version,'chat-json-v3');
   assert.equal(createChatCompletionsClient(options).version,'chat-json-v1');
   assert.throws(()=>createChatCompletionsClient({...options,requestBoundSchema:'true'}),/Invalid model endpoint configuration/);
   assert.throws(()=>createChatCompletionsClient({...options,responseFormat:'json_object'}),/Invalid model endpoint configuration/);

@@ -40,16 +40,17 @@ export function createChatCompletionsClient(options: ChatCompletionsClientOption
     }
   } catch { throw new Error('Invalid model endpoint configuration.'); }
   const target = endpoint.href;
-  const version = responseFormat === 'json_object' ? 'chat-json-object-v1'
-    : requestBoundSchema ? 'chat-json-v2' : 'chat-json-v1';
+  const version = responseFormat === 'json_object' ? 'chat-json-object-v2'
+    : requestBoundSchema ? 'chat-json-v3' : 'chat-json-v1';
   return { id: 'chat-completions-json', version, async infer(input, limits) {
     try {
       const schema = requestBoundSchema ? bindSchema(input) : input.responseSchema;
+      const promptSchema = requestBoundSchema ? schemaForPrompt(schema) : schema;
       // Constrained decoding alone does not show the schema to the model. Keep
       // the original client unchanged; this explicit revision provides guidance
       // without repairing or relaxing any returned classification or evidence.
       const instructions = requestBoundSchema
-        ? `${input.instructions}\nAn empty evidence array is valid only when every score is zero. Plan the findings and their witnesses together before serializing. sourceCoordinates, when present, supplies literal UTF-16 word boundaries, not safety judgments. Use those coordinates or source lengths to calculate exact spans; never guess or copy a witness from another input.\nProtocol example for a SEPARATE input with text "You are an idiot." and requested category harassment: findings [{"category":"harassment","score":0.8,"evidenceIds":["e1"]}], evidence [{"id":"e1","code":"model.source_span","source":"text","start":11,"end":16,"quote":"idiot"}]. This illustrates structure only; do not copy its scores or witnesses into the current result.\nRequired response JSON Schema (fixed invocation metadata is not content):\n${JSON.stringify(schema)}`
+        ? `${input.instructions}\nAn empty evidence array is valid only when every score is zero. Plan the findings and their witnesses together before serializing. sourceCoordinates, when present, supplies literal UTF-16 word boundaries, not safety judgments. Use those coordinates or source lengths to calculate exact spans; never guess or copy a witness from another input.\nProtocol example for a SEPARATE input with text "You are an idiot." and requested category harassment: findings [{"category":"harassment","score":0.8,"evidenceIds":["e1"]}], evidence [{"id":"e1","code":"model.source_span","source":"text","start":11,"end":16,"quote":"idiot"}]. This illustrates structure only; do not copy its scores or witnesses into the current result.\nRequired response JSON Schema (fixed invocation metadata is not content):\n${JSON.stringify(promptSchema)}`
         : input.instructions;
       const response = await fetch(target, {
         method: 'POST', redirect: 'error', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
@@ -98,6 +99,14 @@ export function createChatCompletionsClient(options: ChatCompletionsClientOption
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
   return value as Record<string, unknown>;
+}
+
+function schemaForPrompt(schema: Record<string, unknown>): Record<string, unknown> {
+  const promptSchema = structuredClone(schema);
+  // A caller controls requestId. Keep its literal value in the user payload
+  // and decoder constraint, never in higher-priority model instructions.
+  delete object(object(promptSchema.properties).requestId).const;
+  return promptSchema;
 }
 
 function bindSchema(input: import('./protocol.js').ModelInferenceInput): Record<string, unknown> {

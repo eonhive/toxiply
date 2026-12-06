@@ -1,5 +1,20 @@
 # Toxiply core decisions
 
+## T-035 — Caller request identity remains untrusted model input
+
+**Status:** implemented for review · **Date:** 2026-12-05
+
+PR #17 review reproduced caller request ID literals being interpolated into guided
+system instructions. Omit that literal from the prompt schema, retaining it in user
+data and the decoder constraint. Preserve exact local identity/evidence validation,
+default `chat-json-v1`, V1, all deterministic analyzers and frozen labels.
+
+Bump guided client provenance to `chat-json-v3` and `chat-json-object-v2`. Reject retired
+guided live manifests before execution; retain historical reports/source snapshots
+unchanged and require a newly frozen manifest for a new run. Corrected-revision live
+benchmarking is NOT_RUN in this review. Two isolated regression tests prove role
+separation, not trained-model injection resistance or moderation quality.
+
 ## T-033 — Benchmark accounting retains original inference limits
 
 **Status:** implemented for review · **Date:** 2026-11-11
@@ -287,6 +302,9 @@ T5's deferred attribution experiment or authorize promotion, production enforcem
 Flaggr changes, additional infrastructure, merging or publication.
 
 ## T-034 — Explicit request-bound model generation guidance
+
+The initial guided revisions below are superseded by T-035's role-separation repair;
+their private real-model reports remain historical evidence for the original commit.
 
 **Status:** implemented for review · **Date:** 2026-12-05
 

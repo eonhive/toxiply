@@ -38,8 +38,8 @@ observations of this run, not a controlled throughput or deployment capacity stu
 
 ## Optional client revision
 
-`requestBoundSchema: true` selects `chat-json-v2`; omission preserves
-`chat-json-v1` prompt behavior. V2 supplies the schema in the system prompt
+`requestBoundSchema: true` selects `chat-json-v3`; omission preserves
+`chat-json-v1` prompt behavior. Guided clients supply the schema in the system prompt
 as well as `response_format`, binds invocation metadata/category count, and adds
 literal UTF-16 word coordinates in the untrusted user payload. The complete coordinate
 guide is omitted if it exceeds 256 segments or 16,384 UTF-8 bytes; source text is never
@@ -49,7 +49,7 @@ illustration explains positive evidence; it is a development prompt exposure.
 The client never creates model findings, adjusts scores, repairs offsets, or substitutes
 benign results. T7A's exact quote/identity/category/span/deadline validation is unchanged.
 Explicit `responseFormat: 'json_object'` additionally selects the separate
-`chat-json-object-v1` revision and requires `requestBoundSchema: true`. The server
+`chat-json-object-v2` revision and requires `requestBoundSchema: true`. The server
 constrains JSON syntax; Toxiply still requires the entire exact schema, identities,
 category order, source quotes/spans and deadlines locally. No invalid result becomes
 acceptable. This opt-in mode addresses a measured structured-decoding failure without
@@ -58,6 +58,14 @@ altering the original schema-constrained client or its default.
 participates in the analyzer fingerprint. Private manifests also freeze source hashes.
 The [Ollama guidance](https://docs.ollama.com/capabilities/structured-outputs) recommends
 showing the schema to the model; doing so does not establish semantic correctness.
+
+PR #17 review found a caller-controlled request ID literal in the system schema.
+Corrected clients omit that literal from the prompt while retaining the original
+user payload, decoder identity constraint and strict output validation. The new
+versions above distinguish this changed prompt. Historical real runs used
+`chat-json-v2` / `chat-json-object-v1`; those manifests/reports remain immutable and
+are rejected by the current live runner. Live execution of the corrected revisions
+is NOT_RUN in this review. The observations below describe the historical runs.
 
 ## Frozen public development diagnostics
 
@@ -107,7 +115,7 @@ the string-only client does not expose reliable telemetry. Client RSS is not mod
 
 Use the existing [private configuration and runner procedure](MODEL_BENCHMARK.md).
 Pin the artifact digest, authorization records, runtime, dataset/reference hashes,
-`client.version: "chat-json-v2"` or `"chat-json-object-v1"`, base prompt revision/hash and the explicit English
+`client.version: "chat-json-v3"` or `"chat-json-object-v2"`, base prompt revision/hash and the explicit English
 category profile. Start an already installed Ollama model on loopback with
 `OLLAMA_NO_CLOUD=1`; do not download a model or start inference merely by running CI.
 

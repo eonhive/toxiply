@@ -1,5 +1,14 @@
 # Next steps
 
+## PR #17 review handoff — 2026-12-05
+
+Guided clients now keep caller request ID literals outside system instructions.
+Use `chat-json-v3` / `chat-json-object-v2` for a newly frozen benchmark manifest;
+the default remains `chat-json-v1`. Preserve historical guided reports and source
+snapshots; their retired revisions are rejected by the current live runner. New
+revision live execution is NOT_RUN in this review. Complete independent review and
+remeasure quality/reliability before any promotion. Do not merge or activate automatically.
+
 ## Sprint 2 development path — 2026-12-05
 
 Actual local Qwen inference now returns validated V1 evidence through the existing

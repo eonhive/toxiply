@@ -1,5 +1,21 @@
 # Build status
 
+## PR #17 review — 2026-12-05
+
+Reproduced caller request IDs entering guided system instructions in both decoding
+modes. Keep the literal ID only in user data and the decoder constraint; strict
+identity, source and category validation remains unchanged. Guided client revisions
+are `chat-json-v3` / `chat-json-object-v2`; old guided live manifests are rejected
+instead of silently acquiring a changed prompt. Preserve all historical reports.
+
+PASS: two regressions fail before the fix and pass afterward; focused model/benchmark
+tests 91/91; `npm ci`; `npm run check` (407/407 tests, no skips, all examples and
+diagnostics); explicit `npm run eval:all`; `npm pack --dry-run --json` (85 files, no
+private/eval/test/model artifacts). Node 22.22.2 / npm 10.9.7. No fresh coverage
+percentage or live model run was measured in this review. Corrected-revision live
+quality, independent/held-out comparisons and production activation remain NOT_RUN.
+V1, default v1 transport, deterministic analyzers, labels and dependencies are unchanged.
+
 ## Sprint 2 real inference development — 2026-12-05
 
 Base: verified main `6226ffd`. Reused T7A/T7B with the installed, previously approved

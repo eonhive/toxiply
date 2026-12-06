@@ -42,7 +42,7 @@ export const benchmarkConfigSchema = z.strictObject({
 }).superRefine((config, ctx) => {
   if ((config.mode === 'live' && (!config.authorization || !config.endpoint
       || config.client.id !== 'chat-completions-json'
-      || !['chat-json-v1', 'chat-json-v2', 'chat-json-object-v1'].includes(config.client.version)))
+      || !['chat-json-v1', 'chat-json-v3', 'chat-json-object-v2'].includes(config.client.version)))
     || (config.mode === 'mock' && (config.authorization !== null || config.endpoint !== null))
     || new Set(config.profile.categories).size !== config.profile.categories.length
     || new Set(config.profile.languages).size !== config.profile.languages.length
@@ -84,7 +84,7 @@ export function configuredClient(config) {
   return createChatCompletionsClient({ endpoint: config.endpoint.url, allowedOrigins: config.endpoint.allowedOrigins,
     allowInsecureLoopback: config.endpoint.allowInsecureLoopback,
     requestBoundSchema: config.client.version !== 'chat-json-v1',
-    responseFormat: config.client.version === 'chat-json-object-v1' ? 'json_object' : 'json_schema',
+    responseFormat: config.client.version === 'chat-json-object-v2' ? 'json_object' : 'json_schema',
     ...(apiKey ? { apiKey } : {}) });
 }
 

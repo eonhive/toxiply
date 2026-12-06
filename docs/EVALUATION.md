@@ -1,5 +1,15 @@
 # Text evaluation and compatibility baseline
 
+## PR #17 review — prompt role separation
+
+Two regressions reproduce caller request ID literals entering guided system
+instructions, then pass after the repair. Guided provenance is now `chat-json-v3` /
+`chat-json-object-v2`; retired live manifests are rejected before inference. The base
+adapter prompt/hash, default transport, mock diagnostics and frozen labels remain
+unchanged. Historical private model results apply only to their original revisions.
+Corrected-revision live execution and independent review remain NOT_RUN; mock role
+separation tests do not establish real-model prompt-injection resistance or accuracy.
+
 ## Sprint 2 actual inference — 2026-12-05
 
 [The local Qwen development run](SPRINT2_REAL_INFERENCE.md) uses the real T7A/T7B
