@@ -146,10 +146,16 @@ missing independent evidence-span/context/category qualification, calibration/th
 review, failure/load/privacy/retention budgets and explicit activation approval.
 Complete and adjudicate independent reviews before claiming reviewed metrics.
 
-**One proposed next implementation:** add an explicit versioned completion-token budget
-for the approved local serving path and remeasure deadlines, valid evidence and category
-errors on the frozen development probes. Long JSON-object generations reached the
-existing deadline; truncation must remain a failed result. Do not repair evidence,
-change labels, add fallback scores, retrain or promote a default. This proposal is not
-implemented automatically. Rollback is simply to omit both new client options and keep LEGACY mode;
+**Output-token budget implemented:** `maxOutputTokens` and its exact benchmark/client
+version binding are now available; omission preserves uncapped behavior. A budget
+requests a server limit but does not prove provider enforcement, prevent every
+timeout or qualify a model. Token truncation remains a failed result.
+
+**Next bounded experiment:** with the applicable explicit approval and a newly frozen
+manifest, compare corrected guided revisions and selected `+max-tokens-N` budgets
+against the original uncapped development references. Report all invocation outcomes,
+exact-evidence failures, category errors and observed latency. Corrected-revision live
+remeasurement is NOT_RUN in this integration review. Do not repair evidence, change
+labels, add fallback scores, retrain or promote a default. Rollback omits the optional
+guidance/decoding/token-budget settings and retains the existing legacy integration;
 no stored schema, dependency, migration or model artifact needs replacement.
