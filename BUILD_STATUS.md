@@ -1,5 +1,26 @@
 # Build status
 
+## PR #18 documentation review — 2026-12-06
+
+The status refresh below describes the merged baseline through PR #16 and its
+2026-11-18 verification. Pending [PR #17](https://github.com/eonhive/toxiply/pull/17)
+separately records owner-approved local Qwen development experiments, with real
+findings as well as classification errors, invalid evidence and timeouts. Those
+private reports remain tied to their original revisions; execution of the corrected
+guided revisions is NOT_RUN in that review. Baseline NOT_RUN statements below do
+not erase those experiments or qualify any model for production. Independent
+human/held-out validation and calibration remain unperformed.
+
+Only these status documents change. Runtime, frozen labels, schemas, model/client
+behavior and pending PR #17 remain untouched; no new inference is executed here.
+
+Fresh review checks on Node 22.22.2 / npm 10.9.7 PASS: 18 local documentation
+targets/anchors, balanced fences and stale-status checks; `npm ci`; `npm run check`
+(392/392 tests, no skips, typechecks/build/examples/diagnostics); explicit
+`npm run eval:all`; and whitespace inspection. No live-model execution, new
+independent validation or coverage measurement was performed. Logs remain ignored
+under `.local/pr18-review/`.
+
 ## Status documentation refresh — 2026-11-18
 
 [PR #12](https://github.com/eonhive/toxiply/pull/12) merged on 2026-11-11 as

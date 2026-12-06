@@ -1,6 +1,13 @@
 # Next steps
 
-Updated: 2026-11-18
+Updated: 2026-12-06
+
+Scope: merged main through PR #16. [Pending guided-inference PR #17](https://github.com/eonhive/toxiply/pull/17)
+records separately approved local Qwen development experiments, including source-grounded
+findings, classification errors, invalid evidence and timeouts. Those reports belong to
+their original client/prompt revisions; they are not independent validation. Execution
+of the corrected guided revisions remains NOT_RUN in that review. This roadmap does
+not supersede that pending work or authorize another model run.
 
 T6A, T6B and its v2 repair are merged. [PR #12](https://github.com/eonhive/toxiply/pull/12)
 merged on 2026-11-11 as `9c76279`; it is not awaiting review. The optional candidate
@@ -14,18 +21,22 @@ Subsequent work is also merged: [T7A adapter #13](https://github.com/eonhive/tox
 The typed model adapter and benchmark runner already exist. Their canned fixtures and
 loopback mock tests verify integration, not real-model accuracy or performance.
 
-The next bounded phase is one approved English model benchmark using the existing
-runner. No approved live configuration has been supplied; live inference, real-model
-quality/performance, independent human/held-out validation and calibration remain
-**NOT_RUN**. This status update does not authorize a model call or weight download.
+The next bounded phase for this merged baseline is one approved English model
+benchmark using the existing runner. Its 2026-11-18 readiness checkpoint had no approved
+live configuration and recorded live inference and real-model quality/performance as
+**NOT_RUN**; this is not a claim that no experiment has run on another branch.
+Independent human/held-out validation and calibration remain **NOT_RUN**.
+This status update does not authorize a model call or weight download.
 
-1. **Approve and freeze inputs.** The owner supplies one actual model/client profile:
+1. **Approve and freeze inputs for the selected run.** Use the actual approval records
+   and supply one model/client profile:
    model ID/version, checkpoint digest, quantization, license/use permission, endpoint
    and privacy/access/retention approval, declared capabilities, client/prompt/runtime
    revisions, execution limits and private output location. Bind a rights-approved
    English development dataset and all reference hashes. Follow the existing
    [benchmark requirements](docs/MODEL_BENCHMARK.md#commands-and-required-inputs);
-   do not invent approval records or silently use environment credentials.
+   do not invent approval records or silently use environment credentials. Existing
+   approvals remain bound to their actual model, client/prompt revision and data scope.
 2. **Validate, then explicitly execute.** Use the existing benchmark validation command
    before an approved `run --execute`. Cache model calls across deterministic baselines
    and retain immutable private plans/reports. No additional runner or inference
