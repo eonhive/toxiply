@@ -1,88 +1,65 @@
 # Next steps
 
-T7B PR #14 and its review repair PR #15 are merged; actual main `815c5a6` passes fresh
-verification (392/392 tests and all evaluations). The repair preserves benchmark audit
-bounds/deadline counts when a client mutates passed limits, with three synthetic
-regression tests. No live model configuration has been approved; all earlier NOT_RUN
-limits still apply. The runner is ready without another implementation framework.
+Updated: 2026-12-06
 
-T7B is preparation-only: the owner confirmed no approved model configuration and asked
-for the runner. [Benchmark instructions](docs/MODEL_BENCHMARK.md) define all missing
-model/checkpoint/quantization/license/use/privacy/endpoint/profile/client/prompt/runtime
-and dataset/reference records. Local mock execution works; real-model reliability,
-quality, latency, tokens/costs and independent validation remain NOT_RUN.
+Scope: merged main through PR #16. [Pending guided-inference PR #17](https://github.com/eonhive/toxiply/pull/17)
+records separately approved local Qwen development experiments, including source-grounded
+findings, classification errors, invalid evidence and timeouts. Those reports belong to
+their original client/prompt revisions; they are not independent validation. Execution
+of the corrected guided revisions remains NOT_RUN in that review. This roadmap does
+not supersede that pending work or authorize another model run.
 
-Next bounded phase: provide and freeze one actually approved English model/client
-profile and rights-approved development inputs, execute the existing runner, then
-triage measured schema/identity/UTF-16/attribution failures before proposing changes.
-Do not download weights, call a provider, retrain, promote defaults or modify Flaggr
-without that explicit scope/authorization. Any next implementation must remain a
-focused reviewable PR; do not merge, publish or deploy automatically.
-The T7A review's late-result deadline repair is included with model-json-v2 provenance;
-strict model output validation, V1 and all deterministic baselines remain unchanged.
+T6A, T6B and its v2 repair are merged. [PR #12](https://github.com/eonhive/toxiply/pull/12)
+merged on 2026-11-11 as `9c76279`; it is not awaiting review. The optional candidate
+remains `spam-scam-attribution-en-v2`, with eight synthetic repair regressions.
+T6A and all other deterministic baselines remain unchanged.
 
-T7A adds an explicitly configured [model text adapter](docs/MODEL_TEXT_ANALYZER.md),
-bounded reference transport, runnable example and deterministic fixture diagnostic.
-It preserves merged PR #12's T6B v2 and every existing V1/deterministic capability.
-No live model or independent model accuracy result is claimed. T7A PR #13 is now merged.
+Subsequent work is also merged: [T7A adapter #13](https://github.com/eonhive/toxiply/pull/13),
+[T7B benchmark #14](https://github.com/eonhive/toxiply/pull/14),
+[benchmark accounting repair #15](https://github.com/eonhive/toxiply/pull/15) and
+[status verification #16](https://github.com/eonhive/toxiply/pull/16).
+The typed model adapter and benchmark runner already exist. Their canned fixtures and
+loopback mock tests verify integration, not real-model accuracy or performance.
 
-Next bounded phase: approve and freeze one real endpoint/model/weight/client profile,
-evaluate declared categories/languages/context and source evidence on eligible reviewed
-inputs against unchanged heuristics, and record actual errors/latency/cost. Do not assume
-model superiority, promote defaults or treat canned fixture metrics as model quality.
-Rights, privacy, independent review and held-out freeze records remain separate gates.
-No mandatory provider, new infrastructure, Flaggr integration or production action.
-Historical T6A/T6B plans below are retained as earlier records; PR #12 is now merged.
+The next bounded phase for this merged baseline is one approved English model
+benchmark using the existing runner. Its 2026-11-18 readiness checkpoint had no approved
+live configuration and recorded live inference and real-model quality/performance as
+**NOT_RUN**; this is not a claim that no experiment has run on another branch.
+Independent human/held-out validation and calibration remain **NOT_RUN**.
+This status update does not authorize a model call or weight download.
 
-Review follow-up: merged PR #12's T6B v2 repairs conditional disclosure and denied-report
-exemptions found after PR #11 merged. Its eight synthetic regressions and unchanged
-diagnostic labels/metrics remain the baseline. Independent validation and broader
-grammar remain separate work; T7A does not modify this analyzer.
+1. **Approve and freeze inputs for the selected run.** Use the actual approval records
+   and supply one model/client profile:
+   model ID/version, checkpoint digest, quantization, license/use permission, endpoint
+   and privacy/access/retention approval, declared capabilities, client/prompt/runtime
+   revisions, execution limits and private output location. Bind a rights-approved
+   English development dataset and all reference hashes. Follow the existing
+   [benchmark requirements](docs/MODEL_BENCHMARK.md#commands-and-required-inputs);
+   do not invent approval records or silently use environment credentials. Existing
+   approvals remain bound to their actual model, client/prompt revision and data scope.
+2. **Validate, then explicitly execute.** Use the existing benchmark validation command
+   before an approved `run --execute`. Cache model calls across deterministic baselines
+   and retain immutable private plans/reports. No additional runner or inference
+   framework is needed.
+3. **Review measured failures before changing behavior.** Inspect schema, identity,
+   UTF-16/source evidence, attribution, deadlines and coverage. Compare only jointly
+   assessed labels; retain FP/FN IDs and leave unavailable telemetry null. Propose one
+   separately versioned improvement from the observed errors, without changing frozen
+   labels or promoting a default.
+4. **Continue independent annotation separately.** Use [T5 onboarding](docs/T5_VALIDATION_READINESS.md)
+   and the [existing annotation workflow](docs/TEXT_ANNOTATION_REVIEW.md) with real
+   permission/reviewer records and separately collected/frozen held-out inputs. Audit
+   all exposed development references, including T6A/T6B/model fixtures. Development
+   data remain development even after review; synthetic/mock success is not independent
+   validation. This work can proceed alongside approved development benchmarking.
 
-T6B now implements a separate opt-in [spam/scam attribution candidate](docs/T6B_SPAM_ATTRIBUTION.md)
-under explicit user scope. It fixes four T6A development quote/warning false alarms;
-satire, unrecognized reporting and existing misses remain. T6A is unchanged. Review
-the paired gains and regressions before any promotion; stop at the focused PR.
-Independent review/held-out validation continues separately and remains unperformed.
-The next bounded proposal is independently reviewed endorsement/reporting contrasts,
-followed by one versioned reporting-grammar experiment. No other quality change is
-authorized by this proposal. Historical T6A planning below describes its earlier state.
+See [build history](BUILD_STATUS.md), [T6B grammar and limits](docs/T6B_SPAM_ATTRIBUTION.md),
+[model adapter](docs/MODEL_TEXT_ANALYZER.md) and [benchmark procedure](docs/MODEL_BENCHMARK.md)
+for the implemented behavior and prior verification. Historical proposals and counts
+remain in those phase records rather than serving as a second current roadmap.
 
-Updated: 2026-11-11
-
-Phase T6A adds the optional [English spam/scam surface analyzer](docs/ENGLISH_SPAM_SCAM.md)
-and a separately versioned synthetic diagnostic. It is ready for focused review after
-required verification; no production validation or automatic enforcement is claimed.
-The frozen native/contextual/lexical analyzers, V1 contracts and default unconfigured
-behavior remain unchanged. Independent human validation continues separately and did
-not block this bounded local feature. Stop at one reviewable PR; no merge or release.
-
-1. Review T6A's finite cue combinations, source evidence, English-only language declaration
-   and explicit lack of semantic context. Inspect the 48-case public provisional report:
-   15 TP / 23 TN / 5 FP / 5 FN. Quotes, warnings and satire cause false positives; unlisted
-   wording, obfuscation and missing companion cues cause false negatives. A zero signal
-   does not establish safety. Keep the factory optional.
-2. Proposed T6B: obtain approved independent contrast annotations for solicitations versus
-   legitimate support/payments, quoted warnings, negated advice and satire. Scope one
-   separately versioned attribution experiment; preserve T6A as a baseline and report
-   gains/regressions with evidence. Do not broaden into URL safety, reputation or history.
-   This is a proposal, not implemented or authorized production behavior.
-3. Continue [T5 onboarding](docs/T5_VALIDATION_READINESS.md) using existing T3/T4 tools.
-   Actual corpus permission, reviewer identity/independence, annotation, freeze and
-   separately collected held-out records remain missing; independent/held-out validation
-   and calibration are NOT_RUN. Include all exposed development references, including
-   this new spam/scam dataset, in leakage audits and explicit review CLI references.
-   Keep nonpublic inputs/reports ignored or outside Git; do not manufacture review records
-   or relabel synthetic data as held-out. No additional workflow tooling is required.
-4. The earlier proposed unquoted victim-report attribution experiment remains separate
-   and unimplemented. Keep native frozen and contextual opt-in; do not silently combine
-   that experiment with T6A or retune old labels/rules.
-5. Any future Flaggr adapter/shadow comparison needs separate explicit scope, tested
-   legacy mappings and platform safeguards. SpamMemory, SwarmSense, SignalRank,
-   PrimeRoute, OpportunityIQ, tenant policy, review, actions and persistence remain
-   Flaggr-owned. No Flaggr source, production integration or automatic action changes here.
-
-[T3 baseline](docs/T3_BASELINE.md), [T4 annotation workflow](docs/TEXT_ANNOTATION_REVIEW.md)
-and [T5 readiness](docs/T5_VALIDATION_READINESS.md) remain historical records. No analyzer
-promotion, model/network provider, additional infrastructure, deployment, npm publication,
-license/visibility change or automatic merge is part of this work.
+Keep all analyzers optional and default analysis unconfigured. Any future heuristic
+change, model training, default promotion or Flaggr integration requires separate
+explicit scope. Flaggr continues to own history, tenant policy, review, routing, actions
+and persistence. Future implementation stops at a reviewable PR; do not automatically
+merge, publish, deploy or change package license/visibility.

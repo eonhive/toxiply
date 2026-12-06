@@ -1,5 +1,53 @@
 # Build status
 
+## PR #18 documentation review — 2026-12-06
+
+The status refresh below describes the merged baseline through PR #16 and its
+2026-11-18 verification. Pending [PR #17](https://github.com/eonhive/toxiply/pull/17)
+separately records owner-approved local Qwen development experiments, with real
+findings as well as classification errors, invalid evidence and timeouts. Those
+private reports remain tied to their original revisions; execution of the corrected
+guided revisions is NOT_RUN in that review. Baseline NOT_RUN statements below do
+not erase those experiments or qualify any model for production. Independent
+human/held-out validation and calibration remain unperformed.
+
+Only these status documents change. Runtime, frozen labels, schemas, model/client
+behavior and pending PR #17 remain untouched; no new inference is executed here.
+
+Fresh review checks on Node 22.22.2 / npm 10.9.7 PASS: 18 local documentation
+targets/anchors, balanced fences and stale-status checks; `npm ci`; `npm run check`
+(392/392 tests, no skips, typechecks/build/examples/diagnostics); explicit
+`npm run eval:all`; and whitespace inspection. No live-model execution, new
+independent validation or coverage measurement was performed. Logs remain ignored
+under `.local/pr18-review/`.
+
+## Status documentation refresh — 2026-11-18
+
+[PR #12](https://github.com/eonhive/toxiply/pull/12) merged on 2026-11-11 as
+`9c76279`, completing the T6B v2 conditional-advice/denied-report repair. T7A PR #13,
+T7B PR #14, accounting repair PR #15 and documentation verification PR #16 also
+subsequently merged. The phase records below retain their original verification
+dates and counts; those historical results are not fresh runs for this update.
+
+This documentation-only change removes PR #12's stale pending-review instruction
+and consolidates [the current next steps](NEXT_STEPS.md). The next bounded phase
+supplies one approved English model/client profile and rights-approved
+development dataset, validates the frozen configuration, then explicitly executes
+the existing benchmark and reviews measured failures. Independent annotation and
+held-out onboarding proceed separately using existing tools. No approved live
+configuration was supplied; live inference, actual model quality/performance,
+independent/held-out validation and calibration remain NOT_RUN.
+
+Only `NEXT_STEPS.md` and `BUILD_STATUS.md` change. No analyzer, schema, dataset,
+label, dependency, execution workflow or package-content behavior changes.
+
+Fresh validation on Node 22.22.2 / npm 10.9.7: local documentation checks PASS
+(18 link targets/anchors and stale-status assertions); `npm ci`, `npm run check`
+(392/392 tests, no skips, typechecks/build/examples/diagnostics), explicit
+`npm run eval:all` and `git diff --check` PASS. No new tests or coverage measurement
+were needed for these prose edits. Live-model/provider execution and independent
+validation remain NOT_RUN. Logs stay ignored in `.local/status-docs-2026-11-18/`.
+
 ## T7B merged-main verification — 2026-11-11
 
 Verified actual main `815c5a6`, including merged T7B PR #14 and review repair PR #15.
@@ -114,11 +162,11 @@ reports remain ignored under `.local/t7a/`. Isolated mock endpoint integration (
 the runnable example) PASS; real model inference/quality remains NOT_RUN. No Flaggr,
 publication, deployment or automatic merge was performed. CI outcome is recorded on PR.
 
-## PR #11 review repairs — 2026-11-11
+## PR #11 review repairs — merged as PR #12 on 2026-11-11
 
-PR #11 was already merged at `260fb37` before this review request. A separate follow-up
-repairs two reproduced false-negative families: conditional credential advice under
-an impersonation claim, and denied scam-reporting frames. The candidate now reports
+PR #11 was already merged at `260fb37` before its review. PR #12 subsequently merged
+the repairs at `9c76279` for two false-negative families: conditional credential advice
+under an impersonation claim, and denied scam-reporting frames. The candidate now reports
 `spam-scam-attribution-en-v2`. Added eight synthetic regression probes, including
 conservative denied-training behavior; existing labels, datasets and T6A are unchanged.
 
@@ -136,7 +184,8 @@ coverage 98.17% lines / 89.58% branches / 77.78% functions. This is not full-lib
 coverage or accuracy. Package inspection PASS: 73 files, no eval/tests/private inputs.
 Repeated paired output is deterministic, T6A output is byte-identical, frozen source/
 schema/dataset/lockfile diffs are empty, and documentation links/whitespace PASS.
-Evidence/logs are ignored in `.local/t6b-review/`. Stop at the unmerged follow-up PR.
+Evidence/logs are ignored in `.local/t6b-review/`. The follow-up is merged; no review
+or merge remains pending for PR #12. Its verification above is historical evidence.
 
 ## Phase T6B: optional spam/scam attribution — 2026-11-11
 
