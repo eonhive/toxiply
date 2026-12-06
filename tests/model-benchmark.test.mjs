@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { fixtureModelClient, fixtureModelOptions, fixtureResponse } from '../eval/model-fixture-client.mjs';
-import { prepareBenchmark, BENCHMARK_PROMPT_SHA256 } from '../eval/model-benchmark-config.mjs';
+import { prepareBenchmark, configuredClient, BENCHMARK_PROMPT_SHA256 } from '../eval/model-benchmark-config.mjs';
 import { runModelBenchmark, latencySummary } from '../eval/model-benchmark.mjs';
 import { sha256 } from '../eval/review-dataset.mjs';
 
@@ -35,6 +35,22 @@ test('nearest-rank latency has explicit empty and small-sample denominators', ()
   assert.deepEqual([latencySummary([]).p50Ms,latencySummary([]).p95Ms],[null,null]);
   assert.deepEqual([latencySummary([40,10,30,20]).p50Ms,latencySummary([40,10,30,20]).p95Ms],[20,40]);
   assert.equal(latencySummary([8]).p95Ms,8);
+});
+
+test('live manifest explicitly selects the matching v1 or guided v2 client without inference', () => {
+  const {config,datasetText}=setup();
+  config.mode='live';
+  config.authorization={approvedBy:'FICTIONAL_TEST_ONLY',approvedAt:'2026-12-05T00:00:00.000Z',
+    modelUseAuthorized:true,endpointUseAuthorized:true,dataUseAuthorized:true,
+    permissionRecord:'Fictional mock declaration',privacyRetentionAccessRecord:'Fictional mock declaration'};
+  config.endpoint={url:'http://127.0.0.1:1234/v1/chat/completions',allowedOrigins:['http://127.0.0.1:1234'],allowInsecureLoopback:true,credentialEnv:null};
+  for(const version of ['chat-json-v1','chat-json-v2','chat-json-object-v1']){
+    config.client={...config.client,id:'chat-completions-json',version};
+    const prepared=prepareBenchmark(JSON.stringify(config),datasetText);
+    assert.equal(configuredClient(prepared.config).version,version);
+  }
+  config.client.version='chat-json-v999';
+  assert.throws(()=>prepareBenchmark(JSON.stringify(config),datasetText),/invalid_benchmark/);
 });
 
 test('one inference per applicable case; all baseline comparisons reuse results', async () => {

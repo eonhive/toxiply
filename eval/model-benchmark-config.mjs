@@ -41,7 +41,8 @@ export const benchmarkConfigSchema = z.strictObject({
   runtime: z.strictObject({ server: description, hardware: description, software: description, notes: description }),
 }).superRefine((config, ctx) => {
   if ((config.mode === 'live' && (!config.authorization || !config.endpoint
-      || config.client.id !== 'chat-completions-json' || config.client.version !== 'chat-json-v1'))
+      || config.client.id !== 'chat-completions-json'
+      || !['chat-json-v1', 'chat-json-v2', 'chat-json-object-v1'].includes(config.client.version)))
     || (config.mode === 'mock' && (config.authorization !== null || config.endpoint !== null))
     || new Set(config.profile.categories).size !== config.profile.categories.length
     || new Set(config.profile.languages).size !== config.profile.languages.length
@@ -81,7 +82,10 @@ export function configuredClient(config) {
   const apiKey = config.endpoint.credentialEnv ? process.env[config.endpoint.credentialEnv] : undefined;
   if (config.endpoint.credentialEnv && !apiKey) throw new BenchmarkError('credential_missing');
   return createChatCompletionsClient({ endpoint: config.endpoint.url, allowedOrigins: config.endpoint.allowedOrigins,
-    allowInsecureLoopback: config.endpoint.allowInsecureLoopback, ...(apiKey ? { apiKey } : {}) });
+    allowInsecureLoopback: config.endpoint.allowInsecureLoopback,
+    requestBoundSchema: config.client.version !== 'chat-json-v1',
+    responseFormat: config.client.version === 'chat-json-object-v1' ? 'json_object' : 'json_schema',
+    ...(apiKey ? { apiKey } : {}) });
 }
 
 export async function readPrivateBenchmarkConfig(path) {

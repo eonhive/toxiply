@@ -6,6 +6,20 @@ Notes: Vibe coded with Codex.
 -->
 # Optional model-backed text analysis — T7A
 
+Sprint 2 adds optional `requestBoundSchema: true` (`chat-json-v2`) and records
+[actual local execution and failed quality qualification](SPRINT2_REAL_INFERENCE.md).
+The default stays `chat-json-v1`; the adapter/base prompt stays `model-json-v2`.
+`responseFormat: 'json_object'` with guidance explicitly selects `chat-json-object-v1`.
+It changes server decoding, while Toxiply still enforces every output rule locally.
+V2 includes the request-bound schema and bounded literal UTF-16 word coordinates as
+generation guidance. No classification/span is repaired; T7A validation remains
+mandatory. The example opts in with `TOXIPLY_MODEL_REQUEST_BOUND_SCHEMA=true` alongside
+explicit model/endpoint settings. Historical NOT_RUN statements below describe T7A/T7B.
+
+For JSON-object development execution, also set `TOXIPLY_MODEL_RESPONSE_FORMAT=json_object`.
+Unknown formats or JSON-object mode without guidance are rejected. These environment
+variables affect the explicit example only; no library default selects an endpoint.
+
 `createModelTextAnalyzer(options)` implements the existing `TextAnalyzer` interface.
 Use it through `createAnalyzer()` for V1 request validation, capability filtering and
 result validation. No model is invoked by importing the package or calling default

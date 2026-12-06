@@ -1,5 +1,27 @@
 # Build status
 
+## Sprint 2 real inference development — 2026-12-05
+
+Base: verified main `6226ffd`. Reused T7A/T7B with the installed, previously approved
+local Qwen model. Added explicit schema-guided client revisions, including JSON-object
+generation with unchanged strict local validation. All original defaults, V1 schemas,
+deterministic analyzers, frozen labels, dependencies and package contents remain intact.
+Actual source-grounded positive findings now execute through the trained model; schema,
+span and timeout failures are rejected. This is not model qualification or a cutover.
+
+PASS: focused model/benchmark tests 89/89; `npm ci`; `npm run check` (405/405 tests,
+no skips, typechecks/build/examples/diagnostics); explicit `npm run eval:all`;
+`npm pack --dry-run --json` (85 files, no private/evaluation/test/model artifacts).
+Node 22.22.2 / npm 10.9.7. Mock diagnostics remain separate and unchanged.
+Focused coverage for `dist/model/chat-completions-client.js`: 100% lines, 95.51%
+branches, 87.50% functions; this is not whole-library coverage or model accuracy.
+
+Actual quality/reliability diagnostics include misses, invalid source evidence and
+timeouts. Exact results/configuration/source hashes remain private; no model is
+promoted. Reviewed/held-out comparison, production load/cost, calibration, live-source
+actions and deployment are NOT_RUN. [Procedure, model choice, coverage and gates](docs/SPRINT2_REAL_INFERENCE.md).
+Older NOT_RUN statements below describe their dated preparation-only phases.
+
 ## T7B merged-main verification — 2026-11-11
 
 Verified actual main `815c5a6`, including merged T7B PR #14 and review repair PR #15.

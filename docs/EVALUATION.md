@@ -1,5 +1,15 @@
 # Text evaluation and compatibility baseline
 
+## Sprint 2 actual inference — 2026-12-05
+
+[The local Qwen development run](SPRINT2_REAL_INFERENCE.md) uses the real T7A/T7B
+path and frozen public synthetic datasets. Model quality fails despite structurally
+valid JSON: the schema-constrained diagnostic returned all-zero scores. Exact counts,
+latencies and both client-revision comparisons remain in private reports. Structural
+span validity is distinct from evidence relevance. No labels, algorithms or defaults changed. Independent reviews
+are still missing; reviewed/held-out comparisons and production qualification are
+NOT_RUN. Historical mock metrics below remain separate from this real execution.
+
 ## T7B benchmark preparation — live NOT_RUN
 
 PR #14 review repair snapshots inference limits before custom clients run. Mutating

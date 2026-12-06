@@ -1,5 +1,20 @@
 # Next steps
 
+## Sprint 2 development path — 2026-12-05
+
+Actual local Qwen inference now returns validated V1 evidence through the existing
+adapter/runner. Optional schema guidance and JSON-object generation are separately
+versioned; original defaults remain unchanged. [Readiness and reproduction](docs/SPRINT2_REAL_INFERENCE.md)
+document quality/reliability failures and the separate Flaggr SHADOW preparation.
+Exact comparisons and provenance stay private. No reviewed/held-out corpus is claimed.
+
+Next bounded work: complete/adjudicate the existing independent review packet and
+qualify evidence, context, categories, reliability and performance before activation.
+Use measured failure cases for one separately approved experiment; do not promote a
+model based on successful-call-only scores. No automatic router, retraining, provider
+download/call, production switch, npm publication, merge or deployment follows.
+Historical preparation-only entries below retain their original dates and limitations.
+
 T7B PR #14 and its review repair PR #15 are merged; actual main `815c5a6` passes fresh
 verification (392/392 tests and all evaluations). The repair preserves benchmark audit
 bounds/deadline counts when a client mutates passed limits, with three synthetic

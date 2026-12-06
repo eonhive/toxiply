@@ -11,13 +11,24 @@ export interface ChatCompletionsClientOptions {
   allowedOrigins: string[];
   allowInsecureLoopback?: boolean;
   apiKey?: string;
+  /** Include a request-bound schema in the prompt as well as constrained decoding. */
+  requestBoundSchema?: boolean;
+  /** JSON-object decoding requires model-visible schema guidance and strict local validation. */
+  responseFormat?: 'json_schema' | 'json_object';
 }
 
 export function createChatCompletionsClient(options: ChatCompletionsClientOptions): ModelInferenceClient {
   let endpoint: URL;
   let authorization: string | undefined;
+  let requestBoundSchema: boolean;
+  let responseFormat: 'json_schema' | 'json_object';
   try {
     endpoint = new URL(options.endpoint);
+    if (options.requestBoundSchema !== undefined && typeof options.requestBoundSchema !== 'boolean') throw new Error();
+    requestBoundSchema = options.requestBoundSchema === true;
+    responseFormat = options.responseFormat ?? 'json_schema';
+    if (!['json_schema', 'json_object'].includes(responseFormat)
+      || (responseFormat === 'json_object' && !requestBoundSchema)) throw new Error();
     const loopback = ['127.0.0.1', '[::1]'].includes(endpoint.hostname);
     if (!Array.isArray(options.allowedOrigins) || !options.allowedOrigins.includes(endpoint.origin)
       || endpoint.username || endpoint.password || endpoint.hash || endpoint.search
@@ -29,17 +40,27 @@ export function createChatCompletionsClient(options: ChatCompletionsClientOption
     }
   } catch { throw new Error('Invalid model endpoint configuration.'); }
   const target = endpoint.href;
-  return { id: 'chat-completions-json', version: 'chat-json-v1', async infer(input, limits) {
+  const version = responseFormat === 'json_object' ? 'chat-json-object-v1'
+    : requestBoundSchema ? 'chat-json-v2' : 'chat-json-v1';
+  return { id: 'chat-completions-json', version, async infer(input, limits) {
     try {
+      const schema = requestBoundSchema ? bindSchema(input) : input.responseSchema;
+      // Constrained decoding alone does not show the schema to the model. Keep
+      // the original client unchanged; this explicit revision provides guidance
+      // without repairing or relaxing any returned classification or evidence.
+      const instructions = requestBoundSchema
+        ? `${input.instructions}\nAn empty evidence array is valid only when every score is zero. Plan the findings and their witnesses together before serializing. sourceCoordinates, when present, supplies literal UTF-16 word boundaries, not safety judgments. Use those coordinates or source lengths to calculate exact spans; never guess or copy a witness from another input.\nProtocol example for a SEPARATE input with text "You are an idiot." and requested category harassment: findings [{"category":"harassment","score":0.8,"evidenceIds":["e1"]}], evidence [{"id":"e1","code":"model.source_span","source":"text","start":11,"end":16,"quote":"idiot"}]. This illustrates structure only; do not copy its scores or witnesses into the current result.\nRequired response JSON Schema (fixed invocation metadata is not content):\n${JSON.stringify(schema)}`
+        : input.instructions;
       const response = await fetch(target, {
         method: 'POST', redirect: 'error', credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer',
         headers: { 'content-type': 'application/json', ...(authorization ? { authorization } : {}) },
         body: JSON.stringify({ model: input.modelId, temperature: 0, stream: false,
-          messages: [{ role: 'system', content: input.instructions },
+          messages: [{ role: 'system', content: instructions },
             { role: 'user', content: JSON.stringify({ modelId: input.modelId,
-              modelVersion: input.modelVersion, request: input.request }) }],
-          response_format: { type: 'json_schema', json_schema: {
-            name: 'toxiply_model_output', strict: true, schema: input.responseSchema,
+              modelVersion: input.modelVersion, request: input.request,
+              ...(requestBoundSchema ? { sourceCoordinates: sourceCoordinates(input) } : {}) }) }],
+          response_format: responseFormat === 'json_object' ? { type: 'json_object' } : { type: 'json_schema', json_schema: {
+            name: 'toxiply_model_output', strict: true, schema,
           } },
         }),
         signal: limits.signal,
@@ -72,4 +93,47 @@ export function createChatCompletionsClient(options: ChatCompletionsClientOption
       return choice.message.content;
     } catch { throw new Error('Model transport failed.'); }
   } };
+}
+
+function object(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error();
+  return value as Record<string, unknown>;
+}
+
+function bindSchema(input: import('./protocol.js').ModelInferenceInput): Record<string, unknown> {
+  const schema = structuredClone(input.responseSchema);
+  const properties = object(schema.properties);
+  const hasContext = ['parentText', 'quotedText', 'replyTarget']
+    .some(key => input.request.context?.[key as keyof NonNullable<typeof input.request.context>] !== undefined);
+  const fixed = { modelId: input.modelId, modelVersion: input.modelVersion,
+    requestId: input.request.requestId, language: input.request.context?.languageHint ?? 'und',
+    context: hasContext ? 'analyzed' : 'not_requested' };
+  for (const [key, value] of Object.entries(fixed)) {
+    properties[key] = { ...object(properties[key]), const: value };
+  }
+  const findings = object(properties.findings);
+  findings.minItems = input.request.categories.length;
+  findings.maxItems = input.request.categories.length;
+  const findingProperties = object(object(findings.items).properties);
+  findingProperties.category = { ...object(findingProperties.category), enum: [...input.request.categories] };
+  return schema;
+}
+
+function sourceCoordinates(input: import('./protocol.js').ModelInferenceInput): unknown {
+  const sources = { text: input.request.content.text, parentText: input.request.context?.parentText,
+    quotedText: input.request.context?.quotedText };
+  let count = 0;
+  const coordinates = [];
+  for (const [source, text] of Object.entries(sources)) {
+    if (text === undefined) continue;
+    const segments = [];
+    for (const match of text.matchAll(/\S+/gu)) {
+      // This is optional redundant metadata, never truncated source content.
+      // Omit the whole guide rather than sending an incomplete coordinate map.
+      if (++count > 256) return null;
+      segments.push({ start: match.index, end: match.index + match[0].length, quote: match[0] });
+    }
+    coordinates.push({ source, length: text.length, segments });
+  }
+  return Buffer.byteLength(JSON.stringify(coordinates), 'utf8') <= 16_384 ? coordinates : null;
 }

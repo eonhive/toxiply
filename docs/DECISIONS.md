@@ -285,3 +285,24 @@ Document exact [rules, findings and limitations](ENGLISH_SPAM_SCAM.md).
 local feature development. A new optional content-only capability does not implement
 T5's deferred attribution experiment or authorize promotion, production enforcement,
 Flaggr changes, additional infrastructure, merging or publication.
+
+## T-034 — Explicit request-bound model generation guidance
+
+**Status:** implemented for review · **Date:** 2026-12-05
+
+Sprint 2 permits an optional `chat-json-v2` client revision selected with
+`requestBoundSchema: true`. Put the request-bound schema in the prompt and constrained
+decoder; provide bounded literal UTF-16 coordinates without semantic judgments or
+output repair. Keep the v1 client default, base adapter prompt, strict response
+validation, V1 contracts, frozen labels and deterministic analyzers unchanged.
+Fingerprint client revision separately and retain private model/runtime/source hashes.
+Explicit JSON-object generation additionally requires guidance and uses the distinct
+`chat-json-object-v1` revision; every exact schema, quote/span and identity rule remains
+mandatory locally. Never present this generation option as relaxed output acceptance.
+
+Real execution is distinct from qualification: [the installed Qwen development
+configuration](SPRINT2_REAL_INFERENCE.md) exposed valid but harmful all-zero results
+and evidence failures. Exact comparisons remain private and independent review is pending. No model/default
+promotion, router, new mandatory provider, retraining or production activation follows.
+The current user separately authorizes a focused Flaggr SHADOW injection preparation;
+it does not change this repository's content-only ownership or legacy decisions.

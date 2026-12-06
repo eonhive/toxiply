@@ -1,5 +1,18 @@
 # Independent Toxiply core
 
+## Sprint 2 real inference boundary
+
+The optional client revision `chat-json-v2` supplies request-bound schema and literal
+UTF-16 source coordinates to an explicitly approved model. It changes generation
+guidance only; strict validation, V1, deterministic analyzers and defaults stay intact.
+`chat-json-object-v1` explicitly changes server decoding to JSON-object generation
+with the same visible schema guidance and mandatory local validation.
+[Actual local development execution](../SPRINT2_REAL_INFERENCE.md) failed quality
+qualification. Flaggr separately composes an injected V1 engine at its existing
+in-process SHADOW boundary; no Flaggr code or policy enters this package. No automatic
+router, provider, server, action or production cutover is introduced. Earlier T7B
+NOT_RUN statements below describe the original preparation phase.
+
 ## T7B optional benchmark boundary
 
 Repository-only `eval/model-benchmark-config.mjs`, `model-benchmark.mjs` and
